@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Folder, GripVertical, Plus } from "lucide-react";
+import { ArrowLeft, Folder, GripVertical, Plus } from "lucide-react";
 import type {
   ChecklistFolder,
   ChecklistSummary,
@@ -178,12 +178,21 @@ export function ChecklistBoard({
     <WorkspaceShell user={user} active="organizations">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-white px-6 py-5">
         <div>
-          <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap gap-2 text-xs text-slate-600">
-            <Link href="/organizations" className="underline">Organizations</Link>
-            {folder && <><span aria-hidden="true">/</span><Link href={orgPath} className="underline">{organization.name}</Link></>}
-          </nav>
-          {folder ? <h1 className="text-xl font-semibold">{folder.name}</h1> : (
-            <OrganizationWorkspaceTitle organization={organization} initialLogoVersion={logoVersion} canManageLogo={user.role === "admin"} />
+          {folder ? (
+            <>
+              <Link href={orgPath} className="mb-2 inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm">
+                <ArrowLeft size={16} aria-hidden="true" />
+                Back to {organization.name}
+              </Link>
+              <h1 className="text-xl font-semibold">{folder.name}</h1>
+            </>
+          ) : (
+            <>
+              <nav aria-label="Breadcrumb" className="mb-2 text-xs text-slate-600">
+                <Link href="/organizations" className="underline">Organizations</Link>
+              </nav>
+              <OrganizationWorkspaceTitle organization={organization} initialLogoVersion={logoVersion} canManageLogo={user.role === "admin"} />
+            </>
           )}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -198,11 +207,11 @@ export function ChecklistBoard({
         </div>
       </header>
       <div className="space-y-5 p-6">
-        {(!folder || canMove) && (
+        {!folder && (
           <section aria-labelledby="organization-folders" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="organization-folders" className="font-semibold">Folders</h2>
-              {!folder && canEdit && <button type="button" disabled={folderBusy} onClick={() => setEditingFolder("new")} className="inline-flex items-center gap-2 rounded-xl border bg-white px-3 py-2 text-sm"><Plus size={16} /> New folder</button>}
+              {canEdit && <button type="button" disabled={folderBusy} onClick={() => setEditingFolder("new")} className="inline-flex items-center gap-2 rounded-xl border bg-white px-3 py-2 text-sm"><Plus size={16} /> New folder</button>}
             </div>
             {folderError && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{folderError}</p>}
             {folderRows.length ? (
@@ -212,7 +221,7 @@ export function ChecklistBoard({
                     key={entry.id}
                     className={`flex min-w-0 items-center rounded-xl border p-2 ${dropFolderId === entry.id ? "border-teal-600 bg-teal-50 ring-2 ring-teal-500" : "bg-white"}`}
                     onDragOver={(event) => {
-                      if (!canMove || !draggedChecklist.current || entry.id === folderId || loading || batchBusy) return;
+                      if (!canMove || !draggedChecklist.current || loading || batchBusy) return;
                       event.preventDefault();
                       event.dataTransfer.dropEffect = "move";
                       setDropFolderId(entry.id);
@@ -223,16 +232,16 @@ export function ChecklistBoard({
                     }}
                     onDrop={(event) => {
                       const id = draggedChecklist.current;
-                      if (!canMove || !id || entry.id === folderId) return;
+                      if (!canMove || !id) return;
                       event.preventDefault();
                       endDrag();
                       void submitBatch([id], { action: "move", folderId: entry.id });
                     }}
                   >
-                    <Link href={organizationPath(organization.id, entry.id)} aria-current={entry.id === folderId ? "page" : undefined} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-teal-900 hover:bg-teal-50 aria-[current=page]:bg-teal-50">
+                    <Link href={organizationPath(organization.id, entry.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-teal-900 hover:bg-teal-50">
                       <Folder size={18} className="shrink-0" aria-hidden="true" /><span className="break-words min-w-0">{entry.name}</span>
                     </Link>
-                    {!folder && canEdit && <ActionMenu label={`Actions for ${entry.name}`} actions={[
+                    {canEdit && <ActionMenu label={`Actions for ${entry.name}`} actions={[
                       { label: "Rename folder", disabled: folderBusy, onClick: () => { setFolderError(""); setEditingFolder(entry); } },
                       { label: "Delete empty folder", danger: true, disabled: folderBusy, onClick: () => removeFolder(entry) },
                     ]} />}
@@ -332,7 +341,7 @@ export function ChecklistBoard({
                   }}
                 />}
                 <h3 className="min-w-0 flex-1 break-words font-semibold">{row.name}</h3>
-                {canMove && !row.deletedAt && (
+                {!folder && canMove && !row.deletedAt && (
                   <span
                     className="cursor-grab rounded-lg p-2 text-slate-500 hover:bg-teal-100 active:cursor-grabbing"
                     title="Drag to a folder"
@@ -351,14 +360,13 @@ export function ChecklistBoard({
               </div>
               <p className="mt-3 text-xs">
                 {row.status === "completed" ? "Finished" : "In progress"} ·{" "}
-                {row.completed} completed · {row.skipped} skipped · {row.total}{" "}
-                total{row.deletedAt ? " · deleted" : ""}
+                {row.completed + row.skipped} of {row.total} complete
+                {row.skipped > 0 && ` · ${row.skipped} not applicable`}
+                {row.deletedAt && " · deleted"}
               </p>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className={
-                    row.skipped ? "h-full bg-amber-500" : "h-full bg-teal-600"
-                  }
+                  className="h-full bg-teal-600"
                   style={{
                     width: `${row.total ? ((row.completed + row.skipped) / row.total) * 100 : 0}%`,
                   }}

@@ -791,22 +791,28 @@ describe("shared runnable checklist controls", () => {
   });
   const employees = { id: "employee", name: "User Onboardings" };
   const computers = { id: "computer", name: "Computer Onboardings" };
-  function checklistBoard(role: "admin" | "editor" | "viewer") {
+  function checklistBoard(role: "admin" | "editor" | "viewer", inFolder = true) {
+    const folder = inFolder ? employees : undefined;
+    const folderId = folder?.id ?? null;
     render(<ChecklistBoard
       initial={{ data: [
-        { ...run, id: "first", name: "First checklist", folderId: employees.id },
-        { ...run, id: "second", name: "Second checklist", folderId: employees.id },
-        { ...run, id: "deleted", name: "Deleted checklist", folderId: employees.id, deletedAt: "2026-11-22" },
+        { ...run, id: "first", name: "First checklist", folderId },
+        { ...run, id: "second", name: "Second checklist", folderId },
+        { ...run, id: "deleted", name: "Deleted checklist", folderId, deletedAt: "2026-11-22" },
       ], total: 3, page: 1, pageSize: 50 }}
       organization={fixture.organizations[0]}
       folders={[employees, computers]}
-      folder={employees}
+      folder={folder}
       templates={[child]}
       user={{ ...user, role }}
     />);
   }
   it("moves a page selection and leaves deleted rows out of the batch", async () => {
     checklistBoard("editor");
+    expect(screen.getByRole("link", { name: "Back to Client One" }).getAttribute("href")).toBe("/organizations/org-1");
+    expect(screen.queryByRole("heading", { name: "Folders" })).toBeNull();
+    expect(screen.queryByRole("link", { name: computers.name })).toBeNull();
+    expect(screen.queryByTitle("Drag to a folder")).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
     expect(screen.getByText("2 selected")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete selected" })).toBeNull();
@@ -830,8 +836,8 @@ describe("shared runnable checklist controls", () => {
     }));
     expect(window.confirm).not.toHaveBeenCalled();
   });
-  it("moves the dragged checklist upon dropping it on another folder", async () => {
-    checklistBoard("editor");
+  it("files the dragged checklist from the organization page", async () => {
+    checklistBoard("editor", false);
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Second checklist" }));
     const grip = within(screen.getByRole("heading", { name: "First checklist" }).closest("article")!).getByTitle("Drag to a folder");
     const dataTransfer = { setData: vi.fn(), effectAllowed: "", dropEffect: "" };
@@ -841,7 +847,7 @@ describe("shared runnable checklist controls", () => {
     expect(dataTransfer.dropEffect).toBe("move");
     fireEvent.drop(target, { dataTransfer });
     await waitFor(() => expect(requests.find((entry) => entry.url.endsWith("/bulk"))?.body).toEqual({
-      action: "move", checklistIds: ["first"], expectedFolderId: employees.id, folderId: computers.id,
+      action: "move", checklistIds: ["first"], expectedFolderId: null, folderId: computers.id,
     }));
   });
   it("hides selection and drag handles from viewers", () => {
@@ -849,37 +855,35 @@ describe("shared runnable checklist controls", () => {
     expect(screen.queryByRole("checkbox", { name: "Select all on this page" })).toBeNull();
     expect(screen.queryByTitle("Drag to a folder")).toBeNull();
   });
-  it("requires a skip reason and persists optional notes", async () => {
+  it("toggles a step as not applicable without a note and counts it as complete", async () => {
+    run.steps[1].status = "completed";
+    run.completed = 1;
     render(<ChecklistRun initial={run} user={viewer} />);
+    const step = within(screen.getByRole("heading", { name: "1. Frozen step 1" }).closest("article")!);
+    fireEvent.click(step.getByRole("button", { name: "Not applicable", pressed: false }));
+    await step.findByRole("button", { name: "Not applicable", pressed: true });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect((step.getByRole("checkbox") as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText("2 of 2 complete · 1 not applicable")).toBeTruthy();
+    expect(screen.getByText("Finished")).toBeTruthy();
+    expect(requests.find((request) => request.method === "PATCH")?.body).toEqual({
+      status: "skipped",
+      expectedVersion: 1,
+    });
+
     fireEvent.change(
-      screen.getByRole("textbox", { name: "Notes for step 1" }),
+      step.getByRole("textbox", { name: "Notes for step 1" }),
       { target: { value: "Checked with client" } },
     );
-    fireEvent.click(screen.getAllByRole("button", { name: "Skip" })[0]);
-    expect(
-      await screen.findByRole("dialog", { name: "Skip step" }),
-    ).toBeTruthy();
-    expect(
-      (
-        screen.getByRole("button", {
-          name: "Save skip reason",
-        }) as HTMLButtonElement
-      ).disabled,
-    ).toBe(true);
-    fireEvent.change(screen.getByLabelText("Reason for skipping"), {
-      target: { value: "Not applicable" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Save skip reason" }));
-    await waitFor(() =>
-      expect(requests.some((request) => request.method === "PATCH")).toBe(true),
-    );
-    expect(
-      requests.find((request) => request.method === "PATCH")?.body,
-    ).toMatchObject({
-      status: "skipped",
-      skipReason: "Not applicable",
+    fireEvent.click(step.getByRole("button", { name: "Not applicable", pressed: true }));
+    await step.findByRole("button", { name: "Not applicable", pressed: false });
+    expect((step.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByText("1 of 2 complete")).toBeTruthy();
+    expect(screen.getByText("In progress")).toBeTruthy();
+    expect(requests.filter((request) => request.method === "PATCH")[1].body).toEqual({
+      status: "pending",
       notes: "Checked with client",
-      expectedVersion: 1,
+      expectedVersion: 2,
     });
   });
   it("retains draft notes on conflicts and requires explicit reconciliation", async () => {

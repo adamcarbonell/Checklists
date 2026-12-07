@@ -235,8 +235,6 @@ export async function changeChecklistStep(
           : "";
     if (notes.length > 2000 || skipReason.length > 2000)
       throw new OrderError("notes_too_long");
-    if (status === "skipped" && !skipReason)
-      throw new OrderError("skip_reason_required");
     const now = new Date(),
       stateChanged =
         status !== current.status || skipReason !== current.skipReason,

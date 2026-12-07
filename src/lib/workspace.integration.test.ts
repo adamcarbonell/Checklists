@@ -151,6 +151,7 @@ beforeAll(async () => {
   await client.exec(await readFile("drizzle/0003_organization_checklist_folders.sql", "utf8"));
   await client.exec(await readFile("drizzle/0004_plural_default_checklist_folders.sql", "utf8"));
   await client.exec(await readFile("drizzle/0005_organization_logos.sql", "utf8"));
+  await client.exec(await readFile("drizzle/0006_optional_not_applicable_reason.sql", "utf8"));
 }, 30000);
 afterAll(async () => client.close());
 beforeEach(async () => {
@@ -1135,7 +1136,7 @@ describe("frozen shared checklists", () => {
       createChecklist({ templateId: childB, creationKey: key }, state.actor),
     ).rejects.toMatchObject({ status: 409 });
   });
-  it("allows another signed-in user to complete, skip, add notes and reopen finished work", async () => {
+  it("counts a step marked not applicable without a note as complete and lets users reopen it", async () => {
     const run = await createChecklist(
         { templateId: childA, creationKey: randomUUID() },
         state.actor,
@@ -1155,8 +1156,6 @@ describe("frozen shared checklists", () => {
       {
         expectedVersion: last.version,
         status: "skipped",
-        skipReason: "Not required for this request",
-        notes: "Confirmed with client",
       },
       otherActor,
     );
@@ -1164,33 +1163,26 @@ describe("frozen shared checklists", () => {
     expect(completed.status).toBe("completed");
     expect(completed.completed).toBe(3);
     expect(completed.skipped).toBe(1);
+    const notApplicable = completed.steps.at(-1)!;
+    expect(notApplicable).toMatchObject({ status: "skipped", notes: "", skipReason: "" });
     expect(completed.people[otherActor]).toBe("Operator Two");
-    await changeChecklistStep(
-      run.id,
-      completed.steps[0].id,
-      { expectedVersion: completed.steps[0].version, status: "pending" },
-      state.actor,
+    const reopened = await progressRoute(
+      request({ expectedVersion: notApplicable.version, status: "pending" }, "PATCH"),
+      { params: Promise.resolve({ id: run.id, stepId: notApplicable.id }) },
     );
+    expect(reopened.status).toBe(200);
     expect((await loadChecklist(run.id))!.status).toBe("active");
     expect((await loadChecklist(run.id))!.completedAt).toBeNull();
     expect(
       (await loadActivity(run.id)).data.map((entry) => entry.event),
     ).toContain("reopened");
   });
-  it("requires skip reasons, bounds note length, rejects instruction changes, and detects concurrent edits", async () => {
+  it("bounds note length, rejects instruction changes, and detects concurrent edits", async () => {
     const run = await createChecklist(
         { templateId: childA, creationKey: randomUUID() },
         state.actor,
       ),
       step = (await loadChecklist(run.id))!.steps[0];
-    await expect(
-      changeChecklistStep(
-        run.id,
-        step.id,
-        { expectedVersion: 1, status: "skipped", skipReason: " " },
-        state.actor,
-      ),
-    ).rejects.toMatchObject({ status: 400 });
     await expect(
       changeChecklistStep(
         run.id,

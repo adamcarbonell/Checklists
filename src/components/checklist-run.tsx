@@ -11,7 +11,6 @@ import type {
 import {
   WorkspaceShell,
   Modal,
-  TextPrompt,
   ActionMenu,
   MutationGate,
   api,
@@ -35,7 +34,6 @@ export function ChecklistRun({
     [error, setError] = useState(""),
     [confirmDelete, setConfirmDelete] = useState(false),
     [drafts, setDrafts] = useState<Record<string, Draft>>({}),
-    [skipId, setSkipId] = useState<string | null>(null),
     [activity, setActivity] = useState<{
       data: ActivityEntry[];
       page: number;
@@ -66,7 +64,6 @@ export function ChecklistRun({
     id: string,
     changes: {
       status?: ChecklistStep["status"];
-      skipReason?: string;
       notes?: string;
     },
   ) {
@@ -131,7 +128,7 @@ export function ChecklistRun({
     setActivity(result);
   }
   const visible = data.steps.slice((page - 1) * 50, page * 50);
-  const terminal = data.completed + data.skipped;
+  const completed = data.completed + data.skipped;
   const folder = folders.find((entry) => entry.id === data.folderId);
   const returnPath = organizationPath(data.organizationId, data.folderId);
   const canMove = user.role !== "viewer" && !data.deletedAt && folders.some((entry) => entry.id !== data.folderId);
@@ -217,17 +214,15 @@ export function ChecklistRun({
                   : "In progress"}
             </span>
             <span>
-              {data.completed} completed · {data.skipped} skipped · {data.total}{" "}
-              total
+              {completed} of {data.total} complete
+              {data.skipped > 0 && ` · ${data.skipped} not applicable`}
             </span>
           </div>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
             <div
-              className={
-                data.skipped ? "h-full bg-amber-500" : "h-full bg-teal-600"
-              }
+              className="h-full bg-teal-600"
               style={{
-                width: `${data.total ? (terminal / data.total) * 100 : 0}%`,
+                width: `${data.total ? (completed / data.total) * 100 : 0}%`,
               }}
             />
           </div>
@@ -252,7 +247,7 @@ export function ChecklistRun({
               <input
                 aria-label={`Complete step ${step.position}: ${step.title}`}
                 type="checkbox"
-                checked={step.status === "completed"}
+                checked={step.status !== "pending"}
                 disabled={busy || !!data.deletedAt}
                 className="mt-1 size-5 accent-teal-700"
                 onChange={(event) => {
@@ -267,39 +262,33 @@ export function ChecklistRun({
                   {step.position}. {step.title}
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  {step.status}
+                  {step.status === "skipped" ? "Not applicable" : step.status}
                   {step.statusChangedAt
                     ? ` · ${data.people[step.statusChangedBy ?? ""] ?? "Team member"} · ${new Date(step.statusChangedAt).toLocaleString()}`
                     : ""}
                 </p>
               </div>
               <button
+                type="button"
+                aria-pressed={step.status === "skipped"}
                 disabled={busy || !!data.deletedAt}
-                className="rounded-lg border px-3 py-2 text-xs disabled:opacity-40"
-                onClick={() => setSkipId(step.id)}
+                className="rounded-lg border px-3 py-2 text-xs aria-pressed:border-teal-600 aria-pressed:bg-teal-50 aria-pressed:text-teal-900 disabled:opacity-40"
+                onClick={() => {
+                  const status = step.status === "skipped" ? "pending" : "skipped";
+                  void action(async (current) => {
+                    await send(current, step.id, { status });
+                  });
+                }}
               >
-                {step.status === "skipped" ? "Edit skip reason" : "Skip"}
+                Not applicable
               </button>
-              {step.status === "skipped" && (
-                <button
-                  disabled={busy || !!data.deletedAt}
-                  className="rounded-lg border px-3 py-2 text-xs"
-                  onClick={() =>
-                    void action(async (current) => {
-                      await send(current, step.id, { status: "pending" });
-                    })
-                  }
-                >
-                  Reopen
-                </button>
-              )}
             </div>
             <div className="ml-8 mt-4">
               <RichInstructions value={step.body} />
             </div>
-            {step.status === "skipped" && (
-              <p className="ml-8 mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-                Skipped: {step.skipReason}
+            {step.status === "skipped" && step.skipReason && (
+              <p className="ml-8 mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
+                Reason: {step.skipReason}
               </p>
             )}
             <div className="ml-8 mt-5">
@@ -417,28 +406,6 @@ export function ChecklistRun({
           </pre>
         </details>
       </div>
-      {skipId && (
-        <TextPrompt
-          title="Skip step"
-          label="Reason for skipping"
-          initialValue={
-            data.steps.find((step) => step.id === skipId)?.skipReason ?? ""
-          }
-          maxLength={2000}
-          submitLabel="Save skip reason"
-          errorMessage={error}
-          onClose={() => setSkipId(null)}
-          onSubmit={async (reason) => {
-            await action(async (current) => {
-              await send(current, skipId, {
-                status: "skipped",
-                skipReason: reason,
-              });
-              setSkipId(null);
-            });
-          }}
-        />
-      )}
       {confirmDelete && (
         <ChecklistDeleteDialog
           count={1}

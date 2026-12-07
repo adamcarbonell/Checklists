@@ -333,7 +333,7 @@ export const checklistSteps = pgTable(
     index("checklist_steps_order_idx").on(table.checklistId, table.position),
     check(
       "checklist_step_status_check",
-      sql`${table.status} IN ('pending', 'completed', 'skipped') AND length(${table.notes}) <= 2000 AND length(${table.skipReason}) <= 2000 AND (${table.status} <> 'skipped' OR length(trim(${table.skipReason})) > 0)`,
+      sql`${table.status} IN ('pending', 'completed', 'skipped') AND length(${table.notes}) <= 2000 AND length(${table.skipReason}) <= 2000`,
     ),
   ],
 );

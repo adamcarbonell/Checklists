@@ -43,6 +43,13 @@
       "when": 1795413361818,
       "tag": "0005_organization_logos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796684188718,
+      "tag": "0006_optional_not_applicable_reason",
+      "breakpoints": true
     }
   ]
 }

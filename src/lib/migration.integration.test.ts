@@ -26,7 +26,7 @@ describe("redesign cutover safety", () => {
         INSERT INTO revisions(entity_type,entity_id,snapshot,action) VALUES ('template_item','${step}','{"title":"Before","position":100}','update');
         INSERT INTO checklists(id,name,organization_id,organization_name,template_id,template_name,global_template_id,template_version,global_template_version,variable_snapshot,creation_key,created_by)
           VALUES ('${run}','Frozen','${org}','Client','${child}','Existing child','${parent}',1,1,'{"org.test":{"value":"kept"}}','00000000-0000-4000-8000-000000000007','${actor}');
-        INSERT INTO checklist_steps(checklist_id,source_item_id,position,title,body,status,notes,version) VALUES ('${run}','${step}',1,'Frozen instructions','{"type":"doc"}','completed','Keep notes',3);
+        INSERT INTO checklist_steps(checklist_id,source_item_id,position,title,body,status,notes,skip_reason,version) VALUES ('${run}','${step}',1,'Frozen instructions','{"type":"doc"}','skipped','Keep notes','Keep prior reason',3);
         INSERT INTO checklist_activity(checklist_id,actor_user_id,event,changes) VALUES ('${run}','${actor}','created','{"stepCount":1}');`);
       await seedVariableDefinitions(db);
       const tables=["templates","revisions","checklists","checklist_steps","checklist_activity","variable_definitions","organizations","users","audit_events"];
@@ -48,8 +48,12 @@ describe("redesign cutover safety", () => {
       await db.insert(schema.checklistFolders).values({ organizationId: customOrg.id, name: "computer onboardings" });
 
       expect(await applyMigrations(db,migrations.slice(0,5),[])).toBe(1);
+      expect(await applyMigrations(db,migrations.slice(0,6),[])).toBe(1);
       expect(await applyMigrations(db,migrations,[])).toBe(1);
       expect(await applyMigrations(db,migrations,[])).toBe(0);
+      expect(await db.select().from(schema.checklistSteps)).toMatchObject([
+        { status: "skipped", notes: "Keep notes", skipReason: "Keep prior reason", version: 3 },
+      ]);
       expect(await db.select().from(schema.organizationLogos)).toEqual([]);
       const names = ["Computer Offboardings", "Computer Onboardings", "User Offboardings", "User Onboardings"];
       const allFolders = await db.select().from(schema.checklistFolders);
@@ -82,7 +86,7 @@ describe("redesign cutover safety", () => {
       ]);
       expect(
         await applyMigrations(db, migrations, ["--confirm-template-reset"]),
-      ).toBe(5);
+      ).toBe(6);
       await db
         .insert(schema.templates)
         .values({ name: "New template", scope: "global" });
@@ -92,7 +96,7 @@ describe("redesign cutover safety", () => {
       ]);
       expect(
         (await client.query("SELECT * FROM public.__drizzle_migrations")).rows,
-      ).toHaveLength(6);
+      ).toHaveLength(7);
     } finally {
       await client.close();
     }

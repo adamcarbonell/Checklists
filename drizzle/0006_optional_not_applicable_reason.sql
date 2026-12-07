@@ -1,0 +1,2 @@
+ALTER TABLE "checklist_steps" DROP CONSTRAINT "checklist_step_status_check";--> statement-breakpoint
+ALTER TABLE "checklist_steps" ADD CONSTRAINT "checklist_step_status_check" CHECK ("checklist_steps"."status" IN ('pending', 'completed', 'skipped') AND length("checklist_steps"."notes") <= 2000 AND length("checklist_steps"."skip_reason") <= 2000);

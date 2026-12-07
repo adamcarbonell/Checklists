@@ -85,7 +85,6 @@ export async function api(url: string, method = "GET", body?: unknown) {
         "This creation request was already used for another checklist. Close this dialog and start a new request.",
       creation_busy_retry:
         "Another request is finishing. Retry with the same checklist details.",
-      skip_reason_required: "Enter a reason before skipping this step.",
       notes_too_long:
         "Notes and skip reasons must be no longer than 2,000 characters.",
       order_changed_reload:
