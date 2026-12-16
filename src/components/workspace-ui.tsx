@@ -254,9 +254,6 @@ export function WorkspaceShell({
             {error}
           </p>
         )}
-        <div className="m-[18px] rounded-lg border border-white/15 p-3 text-xs text-sidebar-text">
-          Organization sync status is available in Variables and Validation.
-        </div>
         <div className="flex items-center gap-3 border-t border-white/10 p-4">
           <div className="grid size-[31px] shrink-0 place-items-center rounded-full bg-sidebar-active text-xs font-bold">
             {(user.name || user.email)
