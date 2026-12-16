@@ -48,9 +48,9 @@ export function OrganizationWorkspaceTitle({
             className="size-12 shrink-0 rounded-lg object-contain" unoptimized loading="eager"
             onError={() => setFailedVersion(version)} />
         )}
-        <h1 className="text-xl font-semibold">{organization.name}</h1>
+        <h1 className="page-title">{organization.name}</h1>
         {canManageLogo && (
-          <button type="button" className="focus-ring rounded-lg border px-2.5 py-1.5 text-xs text-teal-800 hover:bg-teal-50"
+          <button type="button" className="focus-ring rounded-lg border px-2.5 py-1.5 text-xs text-brand hover:bg-well"
             onClick={() => { setFile(null); setError(""); setEditing(true); }}>
             {version ? "Change logo" : "Add logo"}
           </button>
@@ -76,14 +76,14 @@ export function OrganizationWorkspaceTitle({
                   setError(issue);
                 }} />
             </label>
-            <p className="text-sm text-slate-600">Use the same image file as in IT Glue. PNG, JPEG, WebP, or GIF, up to 1 MB.</p>
-            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+            <p className="text-sm text-muted">Use the same image file as in IT Glue. PNG, JPEG, WebP, or GIF, up to 1 MB.</p>
+            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
             <div className="flex flex-wrap gap-2">
-              <button disabled={!file || busy} className="rounded-xl bg-teal-700 px-4 py-2 text-sm text-white disabled:opacity-40">
+              <button disabled={!file || busy} className="rounded-xl bg-primary hover:bg-brand px-4 py-2 text-sm text-white disabled:opacity-40">
                 Save logo
               </button>
               {version && <button type="button" disabled={busy} onClick={() => void save(null)}
-                className="rounded-xl border px-4 py-2 text-sm text-red-700 disabled:opacity-40">
+                className="rounded-xl border px-4 py-2 text-sm text-danger disabled:opacity-40">
                 Remove logo
               </button>}
             </div>

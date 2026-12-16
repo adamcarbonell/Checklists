@@ -176,19 +176,19 @@ export function ChecklistBoard({
   }
   return (
     <WorkspaceShell user={user} active="organizations">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-white px-6 py-5">
-        <div>
+      <header className="page-header flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           {folder ? (
             <>
               <Link href={orgPath} className="mb-2 inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm">
                 <ArrowLeft size={16} aria-hidden="true" />
                 Back to {organization.name}
               </Link>
-              <h1 className="text-xl font-semibold">{folder.name}</h1>
+              <h1 className="page-title">{folder.name}</h1>
             </>
           ) : (
             <>
-              <nav aria-label="Breadcrumb" className="mb-2 text-xs text-slate-600">
+              <nav aria-label="Breadcrumb" className="mb-2 text-xs text-muted">
                 <Link href="/organizations" className="underline">Organizations</Link>
               </nav>
               <OrganizationWorkspaceTitle organization={organization} initialLogoVersion={logoVersion} canManageLogo={user.role === "admin"} />
@@ -198,7 +198,7 @@ export function ChecklistBoard({
         <div className="flex flex-wrap gap-2">
         {!folder && canEdit && <Link href={`${orgPath}/templates`} className="rounded-xl border px-4 py-2 text-sm">Open organization templates</Link>}
         <button
-          className="rounded-xl bg-teal-700 px-4 py-2 text-sm text-white disabled:opacity-40"
+          className="rounded-xl bg-primary hover:bg-brand px-4 py-2 text-sm text-white disabled:opacity-40"
           disabled={!choices.length || !(folder || folderRows.length) || folderBusy}
           onClick={newChecklist}
         >
@@ -213,13 +213,13 @@ export function ChecklistBoard({
               <h2 id="organization-folders" className="font-semibold">Folders</h2>
               {canEdit && <button type="button" disabled={folderBusy} onClick={() => setEditingFolder("new")} className="inline-flex items-center gap-2 rounded-xl border bg-white px-3 py-2 text-sm"><Plus size={16} /> New folder</button>}
             </div>
-            {folderError && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{folderError}</p>}
+            {folderError && <p role="alert" className="rounded-xl bg-danger-tint p-4 text-sm text-danger">{folderError}</p>}
             {folderRows.length ? (
               <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {[...folderRows].sort((a, b) => a.name.localeCompare(b.name)).map((entry) => (
                   <li
                     key={entry.id}
-                    className={`flex min-w-0 items-center rounded-xl border p-2 ${dropFolderId === entry.id ? "border-teal-600 bg-teal-50 ring-2 ring-teal-500" : "bg-white"}`}
+                    className={`flex min-w-0 items-center rounded-xl border p-2 ${dropFolderId === entry.id ? "border-primary bg-well ring-2 ring-accent" : "bg-white"}`}
                     onDragOver={(event) => {
                       if (!canMove || !draggedChecklist.current || loading || batchBusy) return;
                       event.preventDefault();
@@ -238,7 +238,7 @@ export function ChecklistBoard({
                       void submitBatch([id], { action: "move", folderId: entry.id });
                     }}
                   >
-                    <Link href={organizationPath(organization.id, entry.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-teal-900 hover:bg-teal-50">
+                    <Link href={organizationPath(organization.id, entry.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-brand hover:bg-well">
                       <Folder size={18} className="shrink-0" aria-hidden="true" /><span className="break-words min-w-0">{entry.name}</span>
                     </Link>
                     {canEdit && <ActionMenu label={`Actions for ${entry.name}`} actions={[
@@ -260,16 +260,16 @@ export function ChecklistBoard({
         {error && (
           <p
             role="alert"
-            className="rounded-xl bg-red-50 p-4 text-sm text-red-800"
+            className="rounded-xl bg-danger-tint p-4 text-sm text-danger"
           >
             {error}
           </p>
         )}
-        <div className="flex flex-wrap gap-3">
+        <div className="filter-bar flex flex-wrap items-center gap-3">
           <input
             aria-label="Search checklists"
             maxLength={160}
-            className="min-w-60 flex-1 rounded-xl border bg-white p-3 text-sm"
+            className="min-w-[min(100%,15rem)] flex-1 rounded-lg border bg-topbar px-3 py-2 text-sm"
             value={filters.search}
             disabled={batchBusy}
             placeholder="Search checklist name"
@@ -277,7 +277,7 @@ export function ChecklistBoard({
           />
           <select
             aria-label="Filter status"
-            className="rounded-xl border bg-white p-3 text-sm"
+            className="rounded-lg border bg-topbar px-3 py-2 text-sm"
             value={filters.status}
             disabled={batchBusy}
             onChange={(event) => filter({ status: event.target.value })}
@@ -300,8 +300,8 @@ export function ChecklistBoard({
             </label>
           )}
         </div>
-        {batchStatus && <p role="status" className="text-sm text-teal-800">{batchStatus}</p>}
-        {!batch && batchError && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{batchError}</p>}
+        {batchStatus && <p role="status" className="text-sm text-brand">{batchStatus}</p>}
+        {!batch && batchError && <p role="alert" className="rounded-xl bg-danger-tint p-4 text-sm text-danger">{batchError}</p>}
         {canSelect && selectableIds.length > 0 && (
           <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-white px-4 py-3 text-sm">
             <label className="flex items-center gap-2">
@@ -317,8 +317,8 @@ export function ChecklistBoard({
             {selectedIds.length > 0 && (
               <>
                 <span aria-live="polite">{selectedIds.length} selected</span>
-                {canMove && <button type="button" disabled={loading || batchBusy} className="rounded-lg border px-3 py-2 text-teal-800 disabled:opacity-40" onClick={() => openBatch("move")}>Move selected</button>}
-                {user.role === "admin" && <button type="button" disabled={loading || batchBusy} className="rounded-lg border px-3 py-2 text-red-700 disabled:opacity-40" onClick={() => openBatch("delete")}>Delete selected</button>}
+                {canMove && <button type="button" disabled={loading || batchBusy} className="rounded-lg border px-3 py-2 text-brand disabled:opacity-40" onClick={() => openBatch("move")}>Move selected</button>}
+                {user.role === "admin" && <button type="button" disabled={loading || batchBusy} className="rounded-lg border px-3 py-2 text-danger disabled:opacity-40" onClick={() => openBatch("delete")}>Delete selected</button>}
               </>
             )}
           </div>
@@ -328,7 +328,7 @@ export function ChecklistBoard({
           aria-busy={loading}
         >
           {listing.data.map((row) => (
-            <article key={row.id} className={`rounded-2xl border p-5 ${selectedIds.includes(row.id) ? "border-teal-600 bg-teal-50" : "bg-white"}`}>
+            <article key={row.id} className={`rounded-2xl border p-5 ${selectedIds.includes(row.id) ? "border-primary bg-well" : "bg-white"}`}>
               <div className="flex items-center gap-3">
                 {canSelect && !row.deletedAt && <input
                   type="checkbox"
@@ -343,7 +343,7 @@ export function ChecklistBoard({
                 <h3 className="min-w-0 flex-1 break-words font-semibold">{row.name}</h3>
                 {!folder && canMove && !row.deletedAt && (
                   <span
-                    className="cursor-grab rounded-lg p-2 text-slate-500 hover:bg-teal-100 active:cursor-grabbing"
+                    className="cursor-grab rounded-lg p-2 text-muted hover:bg-highlight active:cursor-grabbing"
                     title="Drag to a folder"
                     aria-hidden="true"
                     draggable={!loading && !batchBusy}
@@ -358,25 +358,27 @@ export function ChecklistBoard({
                   </span>
                 )}
               </div>
-              <p className="mt-3 text-xs">
-                {row.status === "completed" ? "Finished" : "In progress"} ·{" "}
+              <p className="mt-3 text-xs tabular-nums">
+                <span className={row.status === "completed" ? "font-bold text-good" : "font-bold text-brand"}>
+                  {row.status === "completed" ? "Finished" : "In progress"}
+                </span>{" · "}
                 {row.completed + row.skipped} of {row.total} complete
                 {row.skipped > 0 && ` · ${row.skipped} not applicable`}
                 {row.deletedAt && " · deleted"}
               </p>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-highlight">
                 <div
-                  className="h-full bg-teal-600"
+                  className={`h-full ${row.status === "completed" ? "bg-good-solid" : "bg-primary"}`}
                   style={{
                     width: `${row.total ? ((row.completed + row.skipped) / row.total) * 100 : 0}%`,
                   }}
                 />
               </div>
-              <p className="mt-3 text-xs text-slate-400">
+              <p className="mt-3 text-xs text-muted">
                 Created {new Date(row.createdAt).toLocaleString()}
               </p>
               <a
-                className="mt-4 inline-block rounded-xl border px-3 py-2 text-sm text-teal-800"
+                className="mt-4 inline-block rounded-xl border px-3 py-2 text-sm text-brand"
                 href={checklistPath(organization.id, row.id)}
               >
                 {row.deletedAt ? "View recovery" : "Open checklist"}
@@ -385,7 +387,7 @@ export function ChecklistBoard({
           ))}
         </div>
         {!listing.data.length && (
-          <p className="rounded-xl border bg-white p-8 text-center text-sm text-slate-500">
+          <p className="rounded-xl border bg-white p-8 text-center text-sm text-muted">
             {loading ? "Loading checklists…" : "No matching checklists."}
           </p>
         )}
@@ -436,8 +438,8 @@ export function ChecklistBoard({
                 {movableFolders.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
-            {batchError && <p role="alert" className="text-sm text-red-700">{batchError}</p>}
-            <button disabled={batchBusy || !moveFolderId} className="rounded-xl bg-teal-700 px-4 py-2 text-sm text-white disabled:opacity-40">
+            {batchError && <p role="alert" className="text-sm text-danger">{batchError}</p>}
+            <button disabled={batchBusy || !moveFolderId} className="rounded-xl bg-primary hover:bg-brand px-4 py-2 text-sm text-white disabled:opacity-40">
               {batchBusy ? "Moving…" : selectedIds.length === 1 ? "Move checklist" : "Move checklists"}
             </button>
           </form>
@@ -530,7 +532,7 @@ export function ChecklistBoard({
               </select>
             </label>
             {!choices.length && (
-              <p className="text-sm text-amber-800">
+              <p className="text-sm text-warning">
                 This organization has no linked templates yet.
               </p>
             )}
@@ -545,17 +547,17 @@ export function ChecklistBoard({
                 onChange={(event) => setName(event.target.value)}
               />
             </label>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted">
               Current instructions, variables, and repeated steps will be
               frozen. Template edits afterward will not change this checklist.
             </p>
             {createError && (
-              <p role="alert" className="text-sm text-red-700">
+              <p role="alert" className="text-sm text-danger">
                 {createError}
               </p>
             )}
             <button
-              className="rounded-xl bg-teal-700 px-4 py-2 text-sm text-white disabled:opacity-40"
+              className="rounded-xl bg-primary hover:bg-brand px-4 py-2 text-sm text-white disabled:opacity-40"
               disabled={busy || !destinationId || !templateId || !name.trim()}
             >
               {busy ? "Creating…" : "Create checklist"}

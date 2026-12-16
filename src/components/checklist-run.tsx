@@ -138,22 +138,22 @@ export function ChecklistRun({
       active="organizations"
       beforeNavigate={beforeNavigate}
     >
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-white px-6 py-5">
-        <div>
-          <a href={returnPath} className="text-xs text-teal-800 underline" onClick={(event) => {
+      <header className="page-header flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <a href={returnPath} className="text-xs text-brand underline" onClick={(event) => {
             if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             void action(async () => router.push(returnPath), true);
           }}>
             {data.organizationName} / {folder?.name ?? (data.folderId ? "Folder" : "Unfiled checklists")}
           </a>
-          <h1 className="mt-1 text-xl font-semibold">{data.name}</h1>
-          <p className="mt-2 text-xs text-slate-500">
+          <h1 className="page-title mt-1">{data.name}</h1>
+          <p className="mt-2 text-xs text-muted">
             Frozen at creation · org template v{data.templateVersion} · global
             template v{data.globalTemplateVersion}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             disabled={busy}
             className="rounded-xl border px-3 py-2 text-sm"
@@ -205,22 +205,22 @@ export function ChecklistRun({
       </header>
       <div className="space-y-5 p-6">
         <section className="rounded-2xl border bg-white p-5">
-          <div className="flex justify-between gap-3 text-sm">
-            <span className="font-semibold">
+          <div className="flex flex-wrap justify-between gap-3 text-sm">
+            <span className={`font-bold ${data.deletedAt ? "text-warning" : data.status === "completed" ? "text-good" : "text-brand"}`}>
               {data.deletedAt
                 ? "Deleted checklist"
                 : data.status === "completed"
                   ? "Finished"
                   : "In progress"}
             </span>
-            <span>
+            <span className="tabular-nums">
               {completed} of {data.total} complete
               {data.skipped > 0 && ` · ${data.skipped} not applicable`}
             </span>
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-highlight">
             <div
-              className="h-full bg-teal-600"
+              className={`h-full ${data.status === "completed" ? "bg-good-solid" : "bg-primary"}`}
               style={{
                 width: `${data.total ? (completed / data.total) * 100 : 0}%`,
               }}
@@ -230,14 +230,14 @@ export function ChecklistRun({
         {error && (
           <p
             role="alert"
-            className="rounded-xl bg-red-50 p-4 text-sm text-red-800"
+            className="rounded-xl bg-danger-tint p-4 text-sm text-danger"
           >
             {error} Your unsaved notes remain here. Refresh to review the latest
             state.
           </p>
         )}
         {data.deletedAt && (
-          <p className="rounded-xl bg-amber-50 p-4 text-sm">
+          <p className="rounded-xl bg-warning-tint p-4 text-sm text-warning">
             This checklist is read-only until an administrator restores it.
           </p>
         )}
@@ -249,7 +249,7 @@ export function ChecklistRun({
                 type="checkbox"
                 checked={step.status !== "pending"}
                 disabled={busy || !!data.deletedAt}
-                className="mt-1 size-5 accent-teal-700"
+                className="mt-1 size-5 accent-primary"
                 onChange={(event) => {
                   const status = event.target.checked ? "completed" : "pending";
                   void action(async (current) => {
@@ -261,7 +261,7 @@ export function ChecklistRun({
                 <h2 className="font-semibold">
                   {step.position}. {step.title}
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted">
                   {step.status === "skipped" ? "Not applicable" : step.status}
                   {step.statusChangedAt
                     ? ` · ${data.people[step.statusChangedBy ?? ""] ?? "Team member"} · ${new Date(step.statusChangedAt).toLocaleString()}`
@@ -272,7 +272,7 @@ export function ChecklistRun({
                 type="button"
                 aria-pressed={step.status === "skipped"}
                 disabled={busy || !!data.deletedAt}
-                className="rounded-lg border px-3 py-2 text-xs aria-pressed:border-teal-600 aria-pressed:bg-teal-50 aria-pressed:text-teal-900 disabled:opacity-40"
+                className="rounded-lg border px-3 py-2 text-xs aria-pressed:border-primary aria-pressed:bg-well aria-pressed:text-brand disabled:opacity-40"
                 onClick={() => {
                   const status = step.status === "skipped" ? "pending" : "skipped";
                   void action(async (current) => {
@@ -287,12 +287,12 @@ export function ChecklistRun({
               <RichInstructions value={step.body} />
             </div>
             {step.status === "skipped" && step.skipReason && (
-              <p className="ml-8 mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
+              <p className="ml-8 mt-4 rounded-lg bg-topbar p-3 text-sm text-foreground">
                 Reason: {step.skipReason}
               </p>
             )}
             <div className="ml-8 mt-5">
-              <label className="block text-xs text-slate-500">
+              <label className="block text-xs text-muted">
                 Step notes
                 <textarea
                   aria-label={`Notes for step ${step.position}`}
@@ -313,14 +313,14 @@ export function ChecklistRun({
                   }
                 />
               </label>
-              <p className="mt-1 text-[10px] text-slate-400">
+              <p className="mt-1 text-[10px] text-muted">
                 Do not enter passwords or API keys. Maximum 2,000 characters.
               </p>
               {drafts[step.id] && (
                 <div className="mt-2 flex flex-wrap gap-3 text-xs">
                   {drafts[step.id].expectedVersion !== step.version ? (
                     <>
-                      <span className="text-amber-800">
+                      <span className="text-warning">
                         This step changed while you were editing. Compare your
                         notes with the latest saved notes:{" "}
                         {step.notes || "(empty)"}
@@ -348,7 +348,7 @@ export function ChecklistRun({
                   ) : (
                     <button
                       disabled={busy}
-                      className="text-teal-800 underline"
+                      className="text-brand underline"
                       onClick={() =>
                         void action(async (current) => {
                           await send(current, step.id, {
@@ -440,8 +440,8 @@ export function ChecklistRun({
                 {folders.filter((entry) => entry.id !== move.expectedFolderId).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
-            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-            <button disabled={busy || !move.destinationId} className="rounded-xl bg-teal-700 px-4 py-2 text-sm text-white disabled:opacity-40">Move checklist</button>
+            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+            <button disabled={busy || !move.destinationId} className="rounded-xl bg-primary hover:bg-brand px-4 py-2 text-sm text-white disabled:opacity-40">Move checklist</button>
           </form>
         </Modal>
       )}
@@ -453,7 +453,7 @@ export function ChecklistRun({
                 <p className="text-sm font-semibold">
                   {entry.actor} · {entry.event.replaceAll("_", " ")}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted">
                   {new Date(entry.createdAt).toLocaleString()}
                   {entry.stepId
                     ? ` · step ${data.steps.find((step) => step.id === entry.stepId)?.position ?? "unavailable"}`
@@ -467,7 +467,7 @@ export function ChecklistRun({
               </article>
             ))}
             {!activity.data.length && (
-              <p className="text-sm text-slate-500">No activity recorded.</p>
+              <p className="text-sm text-muted">No activity recorded.</p>
             )}
             <div className="flex justify-between">
               <button

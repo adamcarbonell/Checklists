@@ -681,7 +681,7 @@ describe("new template authoring", () => {
       screen.queryByRole("link", { name: "Manage IT Glue organizations" }),
     ).toBeNull();
     expect(screen.queryByText(/Open organization/)).toBeNull();
-    expect(document.querySelector("img")).toBeNull();
+    expect(screen.getByRole("main").querySelector("img")).toBeNull();
   });
 });
 describe("organization logo on the workspace", () => {
@@ -693,23 +693,24 @@ describe("organization logo on the workspace", () => {
   };
   it("shows the saved logo beside the organization name on its workspace only", () => {
     const { rerender } = render(<ChecklistBoard {...boardProps} logoVersion="saved-version" user={viewer} />);
-    expect((screen.getByAltText("") as HTMLImageElement).src)
+    expect((within(screen.getByRole("main")).getByAltText("") as HTMLImageElement).src)
       .toBe(new URL("/api/organizations/org-1/logo?v=saved-version", window.location.href).href);
     expect(screen.queryByRole("button", { name: "Change logo" })).toBeNull();
     rerender(<ChecklistBoard {...boardProps} folder={{ id: "folder-1", name: "User Onboardings" }} logoVersion="saved-version" user={viewer} />);
-    expect(screen.queryByAltText("")).toBeNull();
+    expect(within(screen.getByRole("main")).queryByAltText("")).toBeNull();
   });
   it("lets an administrator upload an image and displays it after saving", async () => {
     const fetcher = vi.fn(async (_url: string, options?: RequestInit) =>
       options?.method === "PUT" ? Response.json({ version: "new-version" }) : Response.json(boardProps.initial));
     vi.stubGlobal("fetch", fetcher);
     render(<ChecklistBoard {...boardProps} user={{ ...user, role: "admin" }} />);
-    expect(screen.queryByAltText("")).toBeNull();
+    const workspace = within(screen.getByRole("main"));
+    expect(workspace.queryByAltText("")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Add logo" }));
     const file = new File(["png"], "logo.png", { type: "image/png" });
     fireEvent.change(screen.getByLabelText("Logo image"), { target: { files: [file] } });
     fireEvent.click(screen.getByRole("button", { name: "Save logo" }));
-    expect((await screen.findByAltText("") as HTMLImageElement).src)
+    expect((await workspace.findByAltText("") as HTMLImageElement).src)
       .toBe(new URL("/api/organizations/org-1/logo?v=new-version", window.location.href).href);
     expect(fetcher).toHaveBeenCalledWith("/api/organizations/org-1/logo", {
       method: "PUT", headers: { "Content-Type": "image/png" }, body: file,

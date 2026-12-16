@@ -1,9 +1,24 @@
-import { ArrowLeft, BookOpenCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { Version2Brand } from "./version2-brand";
 
 export function AdminShell({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
-  return <main className="min-h-screen bg-[#f3f6f3]">
-    <header className="border-b border-[#d9e2dc] bg-[#102d2a] text-white"><div className="mx-auto flex h-20 max-w-6xl items-center gap-4 px-5"><Link href="/" className="grid size-10 place-items-center rounded-xl bg-white/10"><ArrowLeft size={18} /></Link><div className="grid size-9 place-items-center rounded-xl bg-[#b7e454] text-[#17322e]"><BookOpenCheck size={19} /></div><div><div className="text-base font-semibold">{title}</div><div className="text-xs text-white/55">{description}</div></div></div></header>
-    <div className="mx-auto max-w-6xl p-5 md:p-8">{children}</div>
-  </main>;
+  return (
+    <main className="min-h-screen bg-background">
+      <header className="bg-sidebar text-white">
+        <div className="mx-auto flex min-h-[73px] max-w-6xl items-center justify-between gap-4 px-5">
+          <Version2Brand />
+          <Link href="/" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-sidebar-text hover:bg-sidebar-hover hover:text-white">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to Checklists
+          </Link>
+        </div>
+      </header>
+      <div className="mx-auto max-w-6xl p-5 md:p-8">
+        <h1 className="page-title">{title}</h1>
+        <p className="mt-2 text-sm text-muted">{description}</p>
+        <div className="mt-6">{children}</div>
+      </div>
+    </main>
+  );
 }

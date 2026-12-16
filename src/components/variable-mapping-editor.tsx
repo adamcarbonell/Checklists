@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Save, ShieldCheck } from "lucide-react";
+import { Plus, Save, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import type { SelectedField } from "@/db/schema";
 
@@ -152,19 +152,19 @@ export function VariableMappingEditor({ initial }: { initial: Definition[] }) {
   return (
     <div className="space-y-4">
       {!definitions.some((definition) => definition.key === "org.email") && (
-        <section aria-label="Add Email variable" className="rounded-2xl border border-[#d9e2dc] bg-white p-5 shadow-sm">
+        <section aria-label="Add Email variable" className="rounded-2xl border border-line bg-white p-5 shadow-sm">
           <h2 className="font-semibold">Email variables</h2>
-          <p className="mt-2 text-sm text-slate-600">Add the single Email asset for each organization. Only Type, Service Location, and Inbound Delivery - Spam Filter are approved; domains, credentials, and other traits are excluded.</p>
-          <ul className="mt-3 space-y-1 break-all font-mono text-xs text-teal-800">
+          <p className="mt-2 text-sm text-muted">Add the single Email asset for each organization. Only Type, Service Location, and Inbound Delivery - Spam Filter are approved; domains, credentials, and other traits are excluded.</p>
+          <ul className="mt-3 space-y-1 break-all font-mono text-xs text-brand">
             <li>{"{{org.email.type}}"}</li>
             <li>{"{{org.email.service_location}}"}</li>
             <li>{"{{org.email.inbound_delivery_spam_filter}}"}</li>
           </ul>
-          <p className="mt-3 text-xs text-slate-600">This action reads Email/Emails type and field metadata from IT Glue and creates one mapping in Checklists. It does not read organization records or write to IT Glue. Exactly one active Email record and non-empty values for these three fields are required when syncing.</p>
-          <button type="button" disabled={addingEmail} onClick={addEmail} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"><Plus size={14} /> {addingEmail ? "Adding Email…" : "Add Email variable"}</button>
+          <p className="mt-3 text-xs text-muted">This action reads Email/Emails type and field metadata from IT Glue and creates one mapping in Checklists. It does not read organization records or write to IT Glue. Exactly one active Email record and non-empty values for these three fields are required when syncing.</p>
+          <button type="button" disabled={addingEmail} onClick={addEmail} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-brand px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"><Plus size={14} /> {addingEmail ? "Adding Email…" : "Add Email variable"}</button>
         </section>
       )}
-      {emailStatus && <p role="status" className="rounded-xl border bg-teal-50 p-3 text-sm text-teal-950">{emailStatus}</p>}
+      {emailStatus && <p role="status" className="rounded-xl border bg-well p-3 text-sm text-foreground">{emailStatus}</p>}
       {!definitions.some((row) => row.key === "org.directory_type") && (
         <button type="button" onClick={addDirectoryType} className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm"><Plus size={14} /> Add Directory Type</button>
       )}
@@ -172,12 +172,16 @@ export function VariableMappingEditor({ initial }: { initial: Definition[] }) {
         <button type="button" onClick={addDomainController} className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm"><Plus size={14} /> Add Primary Domain Controller</button>
       )}
       {definitions.map((definition) => (
-        <section key={definition.id} className="rounded-2xl border border-[#d9e2dc] bg-white p-5 shadow-sm">
+        <section key={definition.id} className="rounded-2xl border border-line bg-white p-5 shadow-sm">
           <fieldset disabled={busy[definition.id]}>
-            <legend className="font-mono text-xs font-semibold text-teal-700">{definition.key}</legend>
+            <legend className="font-mono text-xs font-semibold text-brand">{definition.key}</legend>
             <div className="mb-5 mt-2 flex items-start justify-between gap-4">
               <input aria-label={`Label for ${definition.key}`} value={definition.label} onChange={(event) => update(definition.id, { label: event.target.value })} className="border-0 p-0 text-lg font-semibold outline-none" />
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-[11px] font-semibold text-teal-800"><ShieldCheck size={12} /> {definition.schemaValid && !dirty[definition.id] ? "Schema valid" : "Needs review"}</span>
+              {definition.schemaValid && !dirty[definition.id] ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-good-tint px-3 py-1 text-xs font-bold text-good"><ShieldCheck size={14} aria-hidden="true" /> Schema valid</span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-tint px-3 py-1 text-xs font-bold text-warning"><TriangleAlert size={14} aria-hidden="true" /> Needs review</span>
+              )}
             </div>
             <div className="grid gap-4 md:grid-cols-4">
               <Field label="Asset type ID"><input value={definition.assetTypeId} onChange={(event) => update(definition.id, { assetTypeId: event.target.value })} className="mapping-input" /></Field>
@@ -186,7 +190,7 @@ export function VariableMappingEditor({ initial }: { initial: Definition[] }) {
               <Field label="Sort alias"><input value={definition.validationRules.sortBy ?? ""} onChange={(event) => update(definition.id, { validationRules: { ...definition.validationRules, sortBy: event.target.value || undefined } })} className="mapping-input" placeholder="Optional" /></Field>
             </div>
             <h3 className="mt-5 text-sm font-semibold">Approved fields</h3>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-muted">
               Only these fields are retained. Use the exact IT Glue field key and a unique lowercase alias, such as version. The special key name uses the asset display name. To select a separate Name trait whose key is name, enter traits.name instead. Password and upload fields are not allowed.
             </p>
             <div className="mt-3 space-y-3">
@@ -208,25 +212,25 @@ export function VariableMappingEditor({ initial }: { initial: Definition[] }) {
                         <option value="first-active-configuration-name">First non-archived configuration name</option>
                       </select>
                     </Field>
-                    {field.transform && <p className="mt-2 text-xs text-slate-600">Uses the first non-archived configuration in selection order. Returns its name only. Empty selections are missing values. Configuration lookups run during organization sync.</p>}
+                    {field.transform && <p className="mt-2 text-xs text-muted">Uses the first non-archived configuration in selection order. Returns its name only. Empty selections are missing values. Configuration lookups run during organization sync.</p>}
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                      <code className="break-all text-xs text-teal-800">{`{{${definition.cardinality === "list" || definition.selectedFields.length > 1 ? `${definition.key}.${field.alias || "field"}` : definition.key}}}`}</code>
+                      <code className="break-all text-xs text-brand">{`{{${definition.cardinality === "list" || definition.selectedFields.length > 1 ? `${definition.key}.${field.alias || "field"}` : definition.key}}}`}</code>
                       <button type="button" disabled={definition.selectedFields.length === 1} onClick={() => update(definition.id, { selectedFields: definition.selectedFields.filter((_, position) => position !== index) })} className="rounded-lg border px-3 py-1 text-xs disabled:opacity-40" aria-label={`Remove approved field ${label}`}>Remove field</button>
                     </div>
                     {definition.key === "org.applications" && field.alias === "version" && (
-                      <p className="mt-2 text-xs text-slate-600">{definition.validationRules.requiredFields?.includes("version") ? "Required: blank versions block checklist creation." : "Optional: blank versions render as “Not specified” after a valid refresh."}</p>
+                      <p className="mt-2 text-xs text-muted">{definition.validationRules.requiredFields?.includes("version") ? "Required: blank versions block checklist creation." : "Optional: blank versions render as “Not specified” after a valid refresh."}</p>
                     )}
                   </div>
                 );
               })}
             </div>
             <button type="button" disabled={definition.selectedFields.length >= 50} onClick={() => update(definition.id, { selectedFields: [...definition.selectedFields, { sourceKey: "", alias: "", expectedKind: "Text" }] })} className="mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs disabled:opacity-40"><Plus size={14} /> Add approved field</button>
-            <p className="mt-3 text-xs text-slate-600">Adding a row does not change the saved mapping. Save to approve the exact fields, validate the saved schema, then manually sync the organization. List-field tokens require a step repeating that list. Removing an alias may invalidate existing templates.</p>
-            <a href="/admin/organizations" className="mt-2 inline-block text-xs text-teal-800 underline">Open organizations to refresh approved data</a>
+            <p className="mt-3 text-xs text-muted">Adding a row does not change the saved mapping. Save to approve the exact fields, validate the saved schema, then manually sync the organization. List-field tokens require a step repeating that list. Removing an alias may invalidate existing templates.</p>
+            <a href="/admin/organizations" className="mt-2 inline-block text-xs text-brand underline">Open organizations to refresh approved data</a>
             <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
-              <span role="status" className="mr-auto text-xs text-slate-600">{status[definition.id]}</span>
-              <button type="button" disabled={dirty[definition.id]} onClick={() => validate(definition)} className="rounded-xl border border-teal-200 px-4 py-2 text-xs font-semibold text-teal-800 disabled:opacity-40">Validate schema</button>
-              <button type="button" onClick={() => save(definition)} className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white"><Save size={14} /> Save mapping</button>
+              <span role="status" className="mr-auto text-xs text-muted">{status[definition.id]}</span>
+              <button type="button" disabled={dirty[definition.id]} onClick={() => validate(definition)} className="rounded-xl border border-line px-4 py-2 text-xs font-semibold text-brand disabled:opacity-40">Validate schema</button>
+              <button type="button" onClick={() => save(definition)} className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-brand px-4 py-2 text-xs font-semibold text-white"><Save size={14} /> Save mapping</button>
             </div>
           </fieldset>
         </section>
@@ -236,5 +240,5 @@ export function VariableMappingEditor({ initial }: { initial: Definition[] }) {
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label className="text-[11px] font-semibold text-slate-600">{label}{children}</label>;
+  return <label className="text-[11px] font-semibold text-muted">{label}{children}</label>;
 }

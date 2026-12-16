@@ -36,9 +36,9 @@ import {
   type MenuAction,
 } from "./workspace-ui";
 const button =
-  "rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm disabled:opacity-40";
+  "rounded-xl border border-line bg-white px-3 py-2 text-sm disabled:opacity-40";
 const primary =
-  "rounded-xl bg-teal-700 px-4 py-2 text-sm text-white disabled:opacity-40";
+  "rounded-xl bg-primary hover:bg-brand px-4 py-2 text-sm text-white disabled:opacity-40";
 export function TemplateWorkspace({
   initialData,
   user,
@@ -475,16 +475,16 @@ export function TemplateWorkspace({
       active={data.scope === "global" ? "templates" : "organizations"}
       beforeNavigate={() => queue.flush()}
     >
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-white px-6 py-4">
-        <div>
-          <p className="text-xs text-slate-500">
+      <header className="page-header flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs text-muted">
             {data.scope === "global"
               ? "Global templates"
               : `Organizations / ${data.organizationName}`}
           </p>
-          <h1 className="mt-1 text-lg font-semibold">
-            {data.templateName}{" "}
-            <span className="text-xs font-normal text-teal-700">
+          <div className="mt-1 flex flex-wrap items-baseline gap-2">
+            <h1 className="page-title">{data.templateName}</h1>
+            <span className={`text-xs font-bold ${busy || saveState === "saving" ? "text-brand" : saveState === "saved" ? "text-good" : "text-danger"}`}>
               {busy
                 ? "Working…"
                 : saveState === "saved"
@@ -493,7 +493,7 @@ export function TemplateWorkspace({
                     ? "Saving…"
                     : "Save failed"}
             </span>
-          </h1>
+          </div>
         </div>
         <div className="flex gap-2">
           <button
@@ -531,7 +531,7 @@ export function TemplateWorkspace({
       {error && (
         <div
           role="alert"
-          className="m-5 rounded-xl bg-red-50 p-4 text-sm text-red-800"
+          className="m-5 rounded-xl bg-danger-tint p-4 text-sm text-danger"
         >
           {error}{" "}
           <button
@@ -543,7 +543,7 @@ export function TemplateWorkspace({
         </div>
       )}
       {saveState === "error" && (
-        <div role="alert" className="m-5 rounded-xl bg-amber-50 p-4 text-sm">
+        <div role="alert" className="m-5 rounded-xl bg-warning-tint p-4 text-sm text-warning">
           Your unsaved edits remain in this page.{" "}
           <button
             className="underline"
@@ -570,7 +570,7 @@ export function TemplateWorkspace({
         </div>
       )}
       {data.parent && (
-        <div className="mx-6 mt-5 rounded-xl border bg-teal-50 p-4 text-sm">
+        <div className="mx-6 mt-5 rounded-xl border bg-well p-4 text-sm">
           Linked to{" "}
           <a
             href={`/templates/${data.parent.id}`}
@@ -602,7 +602,7 @@ export function TemplateWorkspace({
               aria-selected={tab === name}
               aria-controls={`panel-${name}`}
               tabIndex={tab === name ? 0 : -1}
-              className={`rounded-lg px-4 py-2 text-sm ${tab === name ? "bg-[#173f39] text-white" : "text-slate-500"}`}
+              className={`rounded-lg px-4 py-2 text-sm ${tab === name ? "bg-brand text-white" : "text-muted"}`}
               onClick={() => setTab(name)}
               onKeyDown={(event) => {
                 if (
@@ -626,7 +626,7 @@ export function TemplateWorkspace({
           ))}
         </div>
         {data.scope === "global" ? (
-          <label className="text-xs text-slate-500">
+          <label className="text-xs text-muted">
             Preview organization{" "}
             <select
               aria-label="Preview organization"
@@ -647,7 +647,7 @@ export function TemplateWorkspace({
             </select>
           </label>
         ) : (
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-muted">
             {data.organizationName}
           </span>
         )}
@@ -660,10 +660,10 @@ export function TemplateWorkspace({
           aria-labelledby={`tab-${tab}`}
         >
           {tab === "Canvas" ? (
-            <div className="overflow-hidden rounded-3xl border bg-[#fffef9] shadow-sm">
+            <div className="overflow-hidden rounded-3xl border bg-white shadow-sm">
               <div className="flex items-start justify-between border-b p-6">
                 <div>
-                  <span className="text-xs text-teal-700">
+                  <span className="text-xs text-brand">
                     {data.scope === "global"
                       ? "Global template"
                       : "Organization template"}
@@ -671,7 +671,7 @@ export function TemplateWorkspace({
                   <h2 className="mt-2 text-xl font-semibold">
                     {data.templateName}
                   </h2>
-                  <p className="mt-2 text-sm text-slate-500">
+                  <p className="mt-2 text-sm text-muted">
                     {data.templateDescription || "No description"}
                   </p>
                   <p className="mt-4 text-xs">
@@ -691,7 +691,7 @@ export function TemplateWorkspace({
                 />
               </div>
               <div className="space-y-3 p-5">
-                <p className="text-[10px] uppercase tracking-widest text-slate-400">
+                <p className="text-[10px] uppercase tracking-widest text-muted">
                   Ordered steps · drag a handle or use move up/down
                 </p>
                 <DragDropProvider
@@ -733,7 +733,7 @@ export function TemplateWorkspace({
                 >
                   {canEdit && <BranchDropZone id="start" disabled={busy} label="Unconditional start — drop here" />}
                   {!ordered.length && (
-                    <p className="py-8 text-center text-sm text-slate-500">
+                    <p className="py-8 text-center text-sm text-muted">
                       No steps yet.{" "}
                       {data.scope === "organization"
                         ? "Add a local step or edit the linked global template."
@@ -762,14 +762,14 @@ export function TemplateWorkspace({
                 {dropHint && (
                   <p
                     role="status"
-                    className="rounded-lg border-2 border-dashed border-teal-500 p-2 text-xs text-teal-800"
+                    className="rounded-lg border-2 border-dashed border-accent p-2 text-xs text-brand"
                   >
                     {dropHint}
                   </p>
                 )}
                 {canEdit && (
                   <button
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed p-4 text-sm text-teal-800"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed p-4 text-sm text-brand"
                     disabled={busy}
                     onClick={() => void addStep()}
                   >
@@ -800,7 +800,7 @@ export function TemplateWorkspace({
                   className="rounded-xl border bg-white p-5"
                 >
                   <h3 className="font-semibold">{value.label}</h3>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-muted">
                     {value.status} ·{" "}
                     {value.used ? "used by this template" : "not used here"} ·{" "}
                     {value.syncedAt
@@ -808,11 +808,11 @@ export function TemplateWorkspace({
                       : "not synchronized"}
                   </p>
                   <code className="mt-3 block text-xs">{`{{${value.key}}}`}</code>
-                  <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs">
+                  <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-topbar p-3 text-xs">
                     {JSON.stringify(value.value, null, 2)}
                   </pre>
                   {value.issues.map((issue) => (
-                    <p key={issue} className="mt-2 text-xs text-amber-800">
+                    <p key={issue} className="mt-2 text-xs text-warning">
                       {issue}
                     </p>
                   ))}
@@ -837,7 +837,7 @@ export function TemplateWorkspace({
         <aside className="border-l bg-white p-5">
           <div className="flex justify-between">
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-slate-400">
+              <p className="text-[10px] uppercase tracking-widest text-muted">
                 {selected && isGroup(selected) ? "Conditional group inspector" : "Step inspector"}
               </p>
               <p className="mt-2 text-sm font-semibold">
@@ -856,7 +856,7 @@ export function TemplateWorkspace({
           {selected && (
             <div className="mt-5 space-y-5">
               {selected.inherited && (
-                <p className="flex gap-2 rounded-xl bg-teal-50 p-3 text-xs">
+                <p className="flex gap-2 rounded-xl bg-well p-3 text-xs">
                   <LockKeyhole size={16} />
                   Inherited from {data.parent?.name}. Open the global template
                   to edit.
@@ -895,7 +895,7 @@ export function TemplateWorkspace({
                 )}
               />
               </> : <>
-                <p className="text-xs text-slate-500">First matching branch runs. A reached group without a match blocks creation. Groups do not repeat.</p>
+                <p className="text-xs text-muted">First matching branch runs. A reached group without a match blocks creation. Groups do not repeat.</p>
                 {(data.branches ?? []).filter((branch) => branch.groupItemId === selected.id).sort((a,b) => a.position-b.position).map((branch,index) => <section key={branch.id} className="space-y-3 rounded-xl border p-3">
                   <div className="flex items-center justify-between"><h3 className="text-xs font-bold">{branch.condition === null ? "ELSE" : index === 0 ? "IF" : "ELSE IF"}</h3>
                     <ActionMenu label={`Rule ${index+1} actions`} actions={branchActions(selected, branch.id)} /></div>
@@ -917,7 +917,7 @@ export function TemplateWorkspace({
                     ? "Local to this org template; never added to a reusable library."
                     : "Owned by this global template."}
               </p>
-              {selected.parentBranchId && <p className="text-xs text-slate-500">Inside a conditional branch. Use Move to… to change branch or place outside all conditions.</p>}
+              {selected.parentBranchId && <p className="text-xs text-muted">Inside a conditional branch. Use Move to… to change branch or place outside all conditions.</p>}
               {selected.kind === "org" && !selected.parentBranchId && (
                 <label className="block text-xs">
                   Placement
@@ -1010,7 +1010,7 @@ export function TemplateWorkspace({
             }))}
             {ordered.filter((node) => node.id !== moveId).flatMap((node) => ["before","after"].map((side) => <option key={side+node.id} value={`${side}|${node.id}`}>{side}: {node.title}</option>))}
           </select></label>
-          <p className="text-xs text-slate-500">A group moves with all descendants. Inherited nodes stay read-only. Moves into a group’s own descendants are rejected.</p>
+          <p className="text-xs text-muted">A group moves with all descendants. Inherited nodes stay read-only. Moves into a group’s own descendants are rejected.</p>
           <button className={primary} disabled={busy}>Move</button>
         </form>
       </Modal>}
@@ -1051,7 +1051,7 @@ export function TemplateWorkspace({
           onClose={() => setPreview(false)}
         >
           {!context?.valid ? (
-            <p className="rounded-xl bg-amber-50 p-4 text-sm">
+            <p className="rounded-xl bg-warning-tint p-4 text-sm text-warning">
               Preview blocked. Review Validation.
             </p>
           ) : (
@@ -1147,22 +1147,22 @@ function StepRow({
     <div
       ref={ref}
       data-step-id={step.id}
-      className={`grid grid-cols-[24px_32px_minmax(0,1fr)_auto] items-start gap-2 rounded-2xl border p-4 ${selected ? "border-[#6ebeb2] bg-[#f2fbf8]" : "border-transparent bg-white"} ${isDragSource ? "opacity-50" : ""} ${isDropTarget ? "ring-2 ring-teal-500" : ""}`}
+      className={`grid grid-cols-[24px_32px_minmax(0,1fr)_auto] items-start gap-2 rounded-2xl border p-4 ${selected ? "border-primary bg-well" : "border-transparent bg-white"} ${isDragSource ? "opacity-50" : ""} ${isDropTarget ? "ring-2 ring-accent" : ""}`}
     >
       <button
         ref={handleRef}
         aria-label={`Drag step ${index + 1}: ${step.title}`}
         disabled={disabled || step.inherited}
-        className="mt-2 touch-none cursor-grab text-slate-400 disabled:cursor-default disabled:opacity-30"
+        className="mt-2 touch-none cursor-grab text-muted disabled:cursor-default disabled:opacity-30"
       >
         <GripVertical size={16} />
       </button>
-      <span className="grid size-8 place-items-center rounded-full bg-[#e2f1ed] text-xs font-bold text-teal-800">
+      <span className="grid size-8 place-items-center rounded-full bg-highlight text-xs font-bold text-brand">
         {index + 1}
       </span>
       <button className="min-w-0 text-left" onClick={onSelect}>
         <span className="text-sm font-semibold">{step.title}</span>
-        <span className="ml-2 inline-block rounded-full border px-2 py-1 text-[10px] text-teal-800">
+        <span className="ml-2 inline-block rounded-full border px-2 py-1 text-[10px] text-brand">
           {isGroup(step) ? `${step.inherited ? "Inherited" : step.kind === "org" ? "Local" : "Standard"} · conditional group` : step.inherited
             ? "Inherited"
             : step.kind === "org"
@@ -1170,13 +1170,13 @@ function StepRow({
               : "Standard"}
         </span>
         {step.repeatVariableId && (
-          <span className="ml-2 text-xs text-lime-800">Repeats</span>
+          <span className="ml-2 text-xs text-brand">Repeats</span>
         )}
-        <span className="mt-2 block line-clamp-2 text-xs text-slate-500">
+        <span className="mt-2 block line-clamp-2 text-xs text-muted">
           {textOf(step.body)}
         </span>
         {missing && (
-          <span className="mt-2 block text-xs text-red-700">
+          <span className="mt-2 block text-xs text-danger">
             Unplaced — choose a new anchor or move to start/end
           </span>
         )}

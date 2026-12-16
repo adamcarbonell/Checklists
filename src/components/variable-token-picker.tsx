@@ -10,7 +10,7 @@ export function RepeatedFieldHelp({
 }) {
   if (!definition || definition.cardinality !== "list") return null;
   return (
-    <div className="rounded-xl bg-teal-50 p-3 text-xs text-teal-950">
+    <div className="rounded-xl bg-well p-3 text-xs text-foreground">
       <p className="font-semibold">Fields for each {definition.label} item</p>
       <p className="mt-1">
         Use these tokens in the title or instructions. Each repeated step uses
@@ -55,14 +55,14 @@ export function VariableTokenPicker({
       type="button"
       key={key}
       onClick={() => onInsert(key)}
-      className="w-full break-all rounded-lg border bg-white px-3 py-2 text-left font-mono text-sm text-teal-800 hover:bg-teal-50"
+      className="w-full break-all rounded-lg border bg-white px-3 py-2 text-left font-mono text-sm text-brand hover:bg-well"
     >
       {`{{${key}}}`}
     </button>
   );
   return (
     <Modal title="Insert variable" onClose={onClose}>
-      <p className="mb-4 text-sm text-slate-600">
+      <p className="mb-4 text-sm text-muted">
         Choose a token to add to the instructions. The same tokens can be typed
         into the step title. Aliases are case-sensitive.
       </p>
@@ -71,7 +71,7 @@ export function VariableTokenPicker({
           <h3 className="text-sm font-semibold">
             Current {repeated.label} item
           </h3>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-muted">
             {"Each step gets one record. {{item.field}} is an equivalent short form."}
           </p>
           {repeated.fieldAliases.map((alias) =>
@@ -92,12 +92,12 @@ export function VariableTokenPicker({
             : [choice(definition.key)],
         )}
         {!scalars.length && (
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             No active scalar variables configured.
           </p>
         )}
       </section>
-      <p className="mt-5 text-xs text-slate-600">
+      <p className="mt-5 text-xs text-muted">
         {repeated
           ? "Need another field such as version? An administrator must approve its IT Glue field mapping, validate the schema, then sync the organization. Only approved, synced values are available to tokens."
           : "To use application fields, enable Repeat for a list variable and select Applications first. List-field tokens only work inside a step repeating that list."}

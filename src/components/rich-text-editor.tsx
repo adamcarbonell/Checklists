@@ -53,16 +53,16 @@ export function RichTextEditor({
   }, [editor, value, editable]);
 
   if (!editor)
-    return <div className="h-40 animate-pulse rounded-xl bg-slate-50" />;
+    return <div className="h-40 animate-pulse rounded-xl bg-topbar" />;
   const link = () => {
     const current = editor.getAttributes("link").href as string | undefined;
     setLinkDraft(current ?? "https://");
     setLinkOpen(true);
   };
   return (
-    <div className="overflow-hidden rounded-xl border border-[#d8e1dc] bg-white shadow-sm">
+    <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
       {editable && (
-        <div className="flex flex-wrap gap-1 border-b border-[#e2e8e3] bg-[#f8faf8] p-1.5">
+        <div className="flex flex-wrap gap-1 border-b border-line bg-topbar p-1.5">
           <Toolbar
             active={editor.isActive("bold")}
             label="Bold"
@@ -97,7 +97,7 @@ export function RichTextEditor({
           <button
             type="button"
             onClick={onInsertVariable}
-            className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold text-teal-700 hover:bg-teal-50"
+            className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold text-brand hover:bg-well"
           >
             <Variable size={12} /> Variable
           </button>
@@ -149,7 +149,7 @@ function Toolbar({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={`grid size-7 place-items-center rounded-md ${active ? "bg-teal-100 text-teal-800" : "text-slate-500 hover:bg-white"}`}
+      className={`grid size-7 place-items-center rounded-md ${active ? "bg-highlight text-brand" : "text-muted hover:bg-white"}`}
     >
       {children}
     </button>

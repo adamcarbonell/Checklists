@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { RichNode } from "@/lib/template-engine";
 export function RichInstructions({ value }: { value: RichNode }) {
   return (
-    <div className="tiptap-content whitespace-pre-wrap text-sm leading-6 text-slate-600">
+    <div className="tiptap-content whitespace-pre-wrap text-sm leading-6 text-muted">
       {render(value, "root")}
     </div>
   );
@@ -29,7 +29,7 @@ function render(node: RichNode, key: string): ReactNode {
         )
           content = (
             <a
-              className="text-teal-800 underline"
+              className="text-brand underline"
               href={mark.attrs.href}
               target="_blank"
               rel="noopener noreferrer nofollow"

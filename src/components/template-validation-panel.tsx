@@ -53,16 +53,16 @@ export function TemplateValidationPanel({
   });
   return (
     <div className="rounded-xl border bg-white p-6">
-      <h2 className="font-semibold">{context.valid ? "Ready to create a checklist" : "Checklist creation blocked"}</h2>
+      <h2 className={`font-bold ${context.valid ? "text-good" : "text-danger"}`}>{context.valid ? "Ready to create a checklist" : "Checklist creation blocked"}</h2>
       {context.valid ? (
-        <p className="mt-2 text-sm text-slate-500">Referenced variables and placement anchors passed validation.</p>
+        <p className="mt-2 text-sm text-muted">Referenced variables and placement anchors passed validation.</p>
       ) : (
         <>
           <ul className="mt-4 space-y-3">
             {context.invalidVariables.map((key) => {
               const variable = context.variables.find((variable) => variable.key === key);
               return (
-                <li key={key} className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+                <li key={key} className="rounded-xl border border-warning/25 bg-warning-tint p-4 text-sm text-warning">
                   <p className="font-semibold">{variable ? `${variable.label} — ${variable.status}` : `Unknown variable: ${key}`}</p>
                   <code className="mt-1 block text-xs">{key}</code>
                   <p className="mt-2">{variable ? variableProblem(variable) : "Review the token and its approved mapping."}</p>
@@ -71,7 +71,7 @@ export function TemplateValidationPanel({
             })}
             {visibleIssues.map((issue) => (
               <li key={JSON.stringify([issue.code, issue.itemId, issue.branchId, issue.variableKey])}>
-                <button className="text-left text-sm text-red-700 underline" onClick={() => onSelectStep(issue.itemId)}>
+                <button className="text-left text-sm text-danger underline" onClick={() => onSelectStep(issue.itemId)}>
                   {steps.find((step) => step.id === issue.itemId)?.title ?? "Template"}: {issueLabels[issue.code] ?? issue.code}
                   {issue.variableKey ? ` — ${issue.variableKey}` : ""}
                   {(issue.occurrences ?? 1) > 1 ? ` (${issue.occurrences} repeated records)` : ""}
@@ -82,12 +82,12 @@ export function TemplateValidationPanel({
           <div className="mt-5 flex flex-wrap gap-3">
             <button type="button" onClick={onInspectVariables} className="rounded-xl border px-4 py-2 text-sm">Inspect variables</button>
             {canSync && context.variables.some((variable) => variable.used && variable.enabled && variable.schemaValid) && (
-              <button type="button" disabled={busy} onClick={onSync} className="rounded-xl bg-teal-700 px-4 py-2 text-sm text-white disabled:opacity-40">
+              <button type="button" disabled={busy} onClick={onSync} className="rounded-xl bg-primary hover:bg-brand px-4 py-2 text-sm text-white disabled:opacity-40">
                 {busy ? "Working…" : "Refresh organization data"}
               </button>
             )}
           </div>
-          <p className="mt-3 text-xs text-slate-500">Opening this panel never contacts IT Glue. Only an administrator can explicitly refresh approved organization data.</p>
+          <p className="mt-3 text-xs text-muted">Opening this panel never contacts IT Glue. Only an administrator can explicitly refresh approved organization data.</p>
         </>
       )}
     </div>

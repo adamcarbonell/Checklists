@@ -2,7 +2,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  BookOpenCheck,
   Layers3,
   AppWindow,
   Variable,
@@ -21,6 +20,7 @@ import type {
 } from "@/lib/workspace-types";
 import { SaveQueue } from "@/lib/save-queue";
 import { menuPosition } from "@/lib/menu-position";
+import { Version2Brand } from "./version2-brand";
 
 export const doc = (text: string) => ({
   type: "doc",
@@ -152,6 +152,7 @@ export function WorkspaceShell({
 }) {
   const [mobile, setMobile] = useState(false);
   const [error, setError] = useState("");
+  const navigationId = useId();
   const router = useRouter();
   const links = [
     {
@@ -185,38 +186,44 @@ export function WorkspaceShell({
       : []),
   ];
   return (
-    <div className="min-h-screen bg-[#f3f6f3] lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      <button
-        aria-label="Open navigation"
-        className="fixed bottom-4 left-4 z-30 rounded-xl bg-[#102d2a] p-3 text-white lg:hidden"
-        onClick={() => setMobile(!mobile)}
+    <div className="min-h-screen bg-background lg:grid lg:grid-cols-[224px_minmax(0,1fr)]">
+      <a
+        href="#main-content"
+        className="sr-only absolute top-3 left-3 z-50 rounded-lg bg-white px-4 py-2 text-brand focus:not-sr-only focus:absolute"
       >
-        <MenuIcon size={20} />
-      </button>
+        Skip to main content
+      </a>
+      <div className="flex min-h-14 items-center justify-between gap-3 border-b bg-topbar px-4 lg:hidden">
+        <div className={mobile ? "invisible" : undefined}><Version2Brand /></div>
+        <button
+          type="button"
+          aria-label="Open navigation"
+          aria-controls={navigationId}
+          aria-expanded={mobile}
+          className="grid size-9 place-items-center rounded-lg border bg-white text-brand"
+          onClick={() => setMobile(!mobile)}
+        >
+          <MenuIcon size={20} aria-hidden="true" />
+        </button>
+      </div>
       <aside
-        className={`${mobile ? "fixed inset-y-0 left-0 z-40 flex w-[248px]" : "hidden"} min-h-screen flex-col border-r border-[#d9e2dc] bg-[#102d2a] text-white lg:sticky lg:top-0 lg:flex lg:h-screen`}
+        id={navigationId}
+        className={`${mobile ? "fixed inset-y-0 left-0 z-40 flex w-[224px] shadow-xl" : "hidden"} h-dvh flex-col overflow-y-auto bg-sidebar text-white lg:sticky lg:top-0 lg:flex lg:shadow-none`}
       >
-        <div className="flex h-[76px] shrink-0 items-center gap-3 border-b border-white/10 px-5">
-          <div className="grid size-9 place-items-center rounded-xl bg-[#b7e454] text-[#17322e]">
-            <BookOpenCheck size={20} />
-          </div>
-          <div>
-            <div className="font-semibold">Checklists</div>
-            <div className="text-[11px] text-white/50">Version2 workspace</div>
-          </div>
+        <div className="flex min-h-[76px] shrink-0 items-center justify-between gap-3 px-[18px]">
+          <Version2Brand />
           {mobile && (
             <button
+              type="button"
               aria-label="Close navigation"
+              className="grid size-8 place-items-center rounded-lg text-sidebar-text hover:bg-sidebar-hover hover:text-white lg:hidden"
               onClick={() => setMobile(false)}
             >
-              <X size={16} />
+              <X size={16} aria-hidden="true" />
             </button>
           )}
         </div>
-        <nav className="flex-1 space-y-1 px-3 py-5">
-          <div className="mb-2 px-3 text-[10px] uppercase tracking-widest text-white/40">
-            Workspace
-          </div>
+        <nav aria-label="Workspace" className="flex-1 space-y-1 px-[18px] py-4">
           {links.map(({ key, label, href, icon: Icon }) => (
             <a
               key={key}
@@ -232,26 +239,26 @@ export function WorkspaceShell({
                     );
                 }
               }}
-              className={`focus-ring flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] ${key === active ? "bg-white/12" : "text-white/65 hover:bg-white/10"}`}
+              className={`focus-ring flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs ${key === active ? "bg-sidebar-active text-white shadow-[inset_3px_0_var(--brand-teal)]" : "text-sidebar-text hover:bg-sidebar-hover hover:text-white"}`}
             >
-              <Icon size={17} />
+              <Icon size={17} aria-hidden="true" />
               <span className="flex-1">{label}</span>
               {counts[key] !== undefined && (
-                <span className="text-[10px] text-white/45">{counts[key]}</span>
+                <span className="text-[10px] text-sidebar-text">{counts[key]}</span>
               )}
             </a>
           ))}
         </nav>
         {error && (
-          <p role="alert" className="p-3 text-xs text-amber-200">
+          <p role="alert" className="mx-[18px] rounded-lg bg-warning-tint p-3 text-xs text-warning">
             {error}
           </p>
         )}
-        <div className="m-3 rounded-xl border border-white/10 p-3 text-xs text-white/55">
+        <div className="m-[18px] rounded-lg border border-white/15 p-3 text-xs text-sidebar-text">
           Organization sync status is available in Variables and Validation.
         </div>
         <div className="flex items-center gap-3 border-t border-white/10 p-4">
-          <div className="grid size-9 place-items-center rounded-full bg-[#2d5b54] text-xs font-bold">
+          <div className="grid size-[31px] shrink-0 place-items-center rounded-full bg-sidebar-active text-xs font-bold">
             {(user.name || user.email)
               .split(/[ @]/)
               .map((p) => p[0])
@@ -263,7 +270,7 @@ export function WorkspaceShell({
             <div className="truncate text-xs font-semibold">
               {user.name || user.email}
             </div>
-            <div className="text-[10px] capitalize text-white/50">
+            <div className="text-[10px] capitalize text-sidebar-text">
               {user.role}
             </div>
           </div>
@@ -285,7 +292,7 @@ export function WorkspaceShell({
           />
         </div>
       </aside>
-      <main className="min-w-0">{children}</main>
+      <main id="main-content" tabIndex={-1} className="min-w-0">{children}</main>
     </div>
   );
 }
@@ -397,7 +404,7 @@ export function ActionMenu({
         aria-haspopup="menu"
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen(!open)}
-        className="focus-ring rounded-lg p-2 hover:bg-slate-100/20"
+        className="focus-ring rounded-lg p-2 hover:bg-highlight/20"
       >
         {icon}
       </button>
@@ -408,14 +415,14 @@ export function ActionMenu({
           role="menu"
           aria-label={label}
           style={{ visibility: "hidden" }}
-          className="fixed z-50 w-52 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-1 text-slate-800 shadow-xl"
+          className="fixed z-50 w-52 overflow-y-auto overscroll-contain rounded-xl border border-line bg-white p-1 text-foreground shadow-xl"
         >
           {actions.map((a) => (
             <button
               key={a.label}
               role="menuitem"
               disabled={a.disabled}
-              className={`block w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-slate-50 disabled:opacity-45 ${a.danger ? "text-red-700" : ""}`}
+              className={`block w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-topbar disabled:opacity-45 ${a.danger ? "text-danger" : ""}`}
               onClick={() => {
                 setOpen(false);
                 setError("");
@@ -434,7 +441,7 @@ export function ActionMenu({
       {error && (
         <span
           role="alert"
-          className="absolute right-0 z-30 w-56 rounded-lg bg-red-50 p-3 text-xs text-red-800"
+          className="absolute right-0 z-30 w-56 rounded-lg bg-danger-tint p-3 text-xs text-danger"
         >
           {error}
         </span>
@@ -465,19 +472,20 @@ export function Modal({
         event.preventDefault();
         onClose();
       }}
-      className="fixed inset-0 m-auto h-fit max-h-[90dvh] w-[min(92vw,760px)] overflow-y-auto rounded-2xl border border-slate-200 bg-[#fffef9] p-0 shadow-2xl backdrop:bg-[#102d2a]/55"
+      className="workspace-dialog fixed inset-0 m-auto h-fit max-h-[88dvh] w-[min(680px,calc(100%_-_28px))] overflow-y-auto p-0"
     >
-      <div className="flex items-center justify-between border-b p-5">
-        <h2 className="font-semibold">{title}</h2>
+      <div className="flex items-center justify-between gap-3 border-b bg-topbar px-5 py-4 sm:px-7 sm:py-6">
+        <h2 className="text-[21px] leading-tight font-bold">{title}</h2>
         <button
+          type="button"
           aria-label="Close dialog"
           onClick={onClose}
-          className="focus-ring rounded-lg p-2"
+          className="focus-ring grid size-[34px] shrink-0 place-items-center rounded-full text-muted hover:bg-highlight"
         >
           <X size={18} />
         </button>
       </div>
-      <div className="p-5">{children}</div>
+      <div className="p-5 text-xs leading-relaxed sm:p-7">{children}</div>
     </dialog>
   );
 }
@@ -547,7 +555,7 @@ export function TextPrompt({
           </datalist>
         )}
         {(error || errorMessage) && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-danger">
             {error || errorMessage}
           </p>
         )}
@@ -562,7 +570,7 @@ export function TextPrompt({
           </button>
           <button
             disabled={saving || (required && !value.trim())}
-            className="rounded-lg bg-teal-700 px-4 py-2 text-sm text-white disabled:opacity-50"
+            className="rounded-lg bg-primary hover:bg-brand px-4 py-2 text-sm text-white disabled:opacity-50"
           >
             {saving ? "Saving…" : submitLabel}
           </button>
@@ -589,7 +597,7 @@ export function RepeatControl({
   return (
     <fieldset
       disabled={disabled}
-      className="rounded-xl border border-[#d8e1dc] p-3"
+      className="rounded-xl border border-line p-3"
     >
       <label className="flex gap-3 text-xs">
         <input
@@ -628,12 +636,12 @@ export function RepeatControl({
         </select>
       )}
       {choosing && !value && (
-        <p className="mt-2 text-xs text-amber-800">
+        <p className="mt-2 text-xs text-warning">
           Select a list to enable repetition.
         </p>
       )}
       {!available.length && (
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-muted">
           No active list variables configured.
         </p>
       )}
@@ -685,12 +693,12 @@ export function HistoryDialog({
   return (
     <Modal title="Version history" onClose={onClose}>
       {error && (
-        <p role="alert" className="mb-3 text-sm text-red-700">
+        <p role="alert" className="mb-3 text-sm text-danger">
           {error}
         </p>
       )}
       {!rows.length && (
-        <p className="text-sm text-slate-500">No revisions available.</p>
+        <p className="text-sm text-muted">No revisions available.</p>
       )}
       <div className="space-y-3">
         {rows.map((row) => (
@@ -700,7 +708,7 @@ export function HistoryDialog({
                 <p className="text-xs font-semibold">
                   {row.entityType.replaceAll("_", " ")} · {row.action}
                 </p>
-                <time className="text-xs text-slate-500">
+                <time className="text-xs text-muted">
                   {new Date(row.createdAt).toLocaleString()}
                 </time>
               </div>

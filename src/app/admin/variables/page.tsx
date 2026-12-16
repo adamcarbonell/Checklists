@@ -27,7 +27,7 @@ export default async function VariablesPage() {
       {available ? (
         <VariableMappingEditor initial={definitions} />
       ) : (
-        <p className="rounded-xl border bg-amber-50 p-5 text-sm">
+        <p className="rounded-xl border bg-warning-tint p-5 text-sm text-warning">
           Database unavailable. No sample mappings or validation results have
           been substituted.
         </p>

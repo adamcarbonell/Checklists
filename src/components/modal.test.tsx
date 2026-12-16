@@ -46,7 +46,7 @@ describe("shared modal positioning", () => {
   it("bounds tall dialogs to the dynamic viewport and allows their contents to scroll", () => {
     render(<Modal title="Preview" onClose={vi.fn()}><p>Checklist preview</p></Modal>);
     const dialog = screen.getByRole("dialog", { name: "Preview" });
-    for (const token of ["max-h-[90dvh]", "w-[min(92vw,760px)]", "overflow-y-auto"])
+    for (const token of ["max-h-[88dvh]", "w-[min(680px,calc(100%_-_28px))]", "overflow-y-auto"])
       expect(dialog.classList.contains(token)).toBe(true);
   });
 

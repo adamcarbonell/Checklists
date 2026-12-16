@@ -10,7 +10,7 @@ export default async function Home({
   if (!authConfigured && process.env.NODE_ENV === "production")
     return (
       <main className="grid min-h-screen place-items-center p-6">
-        <section className="max-w-lg rounded-2xl border bg-amber-50 p-8">
+        <section className="max-w-lg rounded-2xl border bg-warning-tint p-8 text-warning">
           <h1 className="text-xl font-semibold">
             Authentication setup required
           </h1>
