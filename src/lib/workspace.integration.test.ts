@@ -81,7 +81,8 @@ import { POST as createFolderRoute } from "@/app/api/organizations/[id]/folders/
 import { DELETE as deleteFolderRoute, PATCH as renameFolderRoute } from "@/app/api/organizations/[id]/folders/[folderId]/route";
 import { PATCH as moveRunRoute } from "@/app/api/organizations/[id]/checklists/[checklistId]/folder/route";
 import { POST as bulkRunRoute } from "@/app/api/organizations/[id]/checklists/bulk/route";
-import { loadChecklistFolders } from "./checklist-folders";
+import { changeChecklistFolder, loadChecklistFolders } from "./checklist-folders";
+import { loadAuditHistory } from "./audit-history";
 import { PATCH as progressRoute } from "@/app/api/checklists/[id]/steps/[stepId]/route";
 import { DELETE as deleteRunRoute } from "@/app/api/checklists/[id]/route";
 import { POST as restoreRunRoute } from "@/app/api/checklists/[id]/restore/route";
@@ -1556,6 +1557,54 @@ describe("organization logos", () => {
     expect(await state.db.select().from(schema.organizationLogos)).toEqual([]);
   });
 });
+describe("audit history display data", () => {
+  it("resolves items and actors while handling deleted folders and legacy references", async () => {
+    const run = await createChecklist({
+      templateId: childA,
+      name: "New employee checklist",
+      creationKey: randomUUID(),
+    }, state.actor);
+    const step = (await loadChecklist(run.id))!.steps[0];
+    await changeChecklistStep(run.id, step.id, {
+      expectedVersion: step.version,
+      status: "completed",
+    }, otherActor);
+
+    const folder = await changeChecklistFolder(orgA, { action: "create", name: "Old checklist folder" }, state.actor);
+    await changeChecklistFolder(orgA, { action: "delete", id: folder.id }, state.actor);
+    await state.db.update(schema.users).set({ name: null }).where(eq(schema.users.id, otherActor));
+    await state.db.insert(schema.auditEvents).values([
+      { actorUserId: state.actor, eventType: "user.access_updated", entityType: "user", entityId: otherActor, details: {} },
+      { eventType: "checklist.step_updated", entityType: "checklist", entityId: "legacy-id", details: { stepId: "legacy-step", name: "Private audit fixture" } },
+    ]);
+
+    const events = await loadAuditHistory();
+    expect(events).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        eventType: "checklist.step_updated",
+        changedBy: "two@example.test",
+        itemName: step.title,
+        itemContext: "New employee checklist · Client A",
+      }),
+      expect.objectContaining({
+        eventType: "template.step_added",
+        changedBy: "Editor One",
+        itemName: "Confirm domain",
+        itemContext: "Onboarding",
+      }),
+      expect.objectContaining({
+        eventType: "checklist_folder.delete",
+        changedBy: "Editor One",
+        itemName: "Old checklist folder",
+        itemContext: "Client A",
+      }),
+      expect.objectContaining({ eventType: "user.access_updated", changedBy: "Editor One", itemName: "two@example.test" }),
+      expect.objectContaining({ eventType: "checklist.step_updated", changedBy: null, itemName: null }),
+    ]));
+    expect(JSON.stringify(events)).not.toContain("Private audit fixture");
+  });
+});
+
 describe("role and session boundaries", () => {
   it("lets viewers run checklists but not author templates or delete/restore instances", async () => {
     state.role = "viewer";
