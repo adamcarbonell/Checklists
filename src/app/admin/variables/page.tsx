@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { asc, isNull } from "drizzle-orm";
-import { AdminShell } from "@/components/admin-shell";
+import { AdminWorkspace } from "@/components/admin-shell";
 import { VariableMappingEditor } from "@/components/variable-mapping-editor";
 import { getDatabase, hasDatabase } from "@/db/client";
 import { variableDefinitions } from "@/db/schema";
@@ -20,7 +20,9 @@ export default async function VariablesPage() {
         .orderBy(asc(variableDefinitions.key))
     : [];
   return (
-    <AdminShell
+    <AdminWorkspace
+      user={user}
+      active="variables"
       title="Organization variables"
       description="Approve the exact IT Glue traits retained by the application"
     >
@@ -32,6 +34,6 @@ export default async function VariablesPage() {
           been substituted.
         </p>
       )}
-    </AdminShell>
+    </AdminWorkspace>
   );
 }

@@ -145,7 +145,7 @@ export function WorkspaceShell({
   children,
 }: {
   user: WorkspaceUser;
-  active: "templates" | "organizations";
+  active: "templates" | "organizations" | "variables" | "users" | "history";
   counts?: Record<string, number>;
   beforeNavigate?: () => Promise<void>;
   children: ReactNode;
